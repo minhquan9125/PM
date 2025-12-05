@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="EN">
+<head>
+    <meta charset="UTF-8">
+    <title>Cửa hàng bán sách</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>Quản lý cửa hàng sách</h1>
+    <nav role="navigation" aria-label="Main Navigation">
+        <a role="link" onclick="showSection('homeSection')">Trang chủ</a>
+        <a role="link" onclick="showSection('booksSection')">Sách</a>
+        <a role="link" onclick="showSection('cartSection')">Giỏ hàng (<span id="cartCount" aria-live="polite">0</span>)</a>
+        <a role="link" onclick="showSection('loginSection')" id="authMenu">Đăng nhập</a>
+        <a role="link" onclick="showSection('registerSection')" id="registerMenu">Đăng ký</a>
+        <a role="link" onclick="showSection('favoritesSection')" id="favoritesMenu" class="hidden">Yêu thích</a>
+        <a role="link" onclick="showSection('profileSection')" id="userMenu" class="hidden">Tài khoản</a>
+    </nav>
+</header>
+
+<div class="container">
+    <!-- TRANG CHỦ -->
+    <section id="homeSection" class="card">
+        <!-- Hero Banner -->
+        <div class="hero">
+            <div class="hero-left">
+                <h2 class="hero-title">Chào mừng đến với <span class="brand">Cửa hàng sách</span></h2>
+                <p class="hero-sub">Khám phá hàng ngàn đầu sách: văn học, kỹ năng, thiếu nhi &amp; nhiều hơn nữa.
+                Hãy tìm những cuốn sách phù hợp với bạn hôm nay.</p>
+
+                <div class="hero-search" role="search" aria-label="Tìm kiếm sách trong trang chủ">
+                    <input id="homeSearchInput" placeholder="Tìm sách theo tên, tác giả..." aria-label="Tìm sách">
+                    <button id="homeSearchBtn" type="button">Tìm</button>
+                </div>
+
+                <div class="hero-cta">
+                    <button id="ctaBrowse" type="button" aria-label="Duyệt sách">Duyệt sách</button>
+                    <button id="ctaCart" class="btn-secondary" type="button" aria-label="Xem giỏ hàng">Xem giỏ hàng</button>
+                </div>
+            </div>
+            <div class="hero-right">
+                <div class="hero-main">
+                    <!-- Decorative / placeholder image -->
+                    <img id="heroMainImage" src="img/Book1.jpg" alt="Books banner">
+                </div>
+                <div class="hero-thumbs" aria-hidden="false">
+                    <img class="hero-thumb" data-id="2" src="img/Book2.jpg" alt="Sách 2" tabindex="0" aria-label="Chuyển sang Sách 2">
+                    <img class="hero-thumb" data-id="3" src="img/Book3.jpg" alt="Sách 3" tabindex="0" aria-label="Chuyển sang Sách 3">
+                    <img class="hero-thumb" data-id="4" src="img/Book4.jpg" alt="Sách 4" tabindex="0" aria-label="Chuyển sang Sách 4">
+                </div>
+            </div>
+        </div>
+
+        <!-- Featured books -->
+        <div class="mt-20">
+            <h3>Sách nổi bật</h3>
+            <div id="featuredBooks" class="flex mt-10"></div>
+        </div>
+    </section>
+
+    <!-- SÁCH -->
+    <section id="booksSection" class="card hidden">
+        <h2>Danh sách sách</h2>
+        <div class="flex mt-10" style="align-items:center; gap:10px;">
+            <div style="flex:1">
+                <input id="searchInput" placeholder="Tìm kiếm theo tên/tác giả" aria-label="Tìm sách">
+                <div id="autocomplete" class="autocomplete hidden" role="listbox" aria-hidden="true"></div>
+            </div>
+            <select id="sortSelect" aria-label="Sắp xếp sách">
+                <option value="default">Mặc định</option>
+                <option value="price_asc">Giá: Thấp đến cao</option>
+                <option value="price_desc">Giá: Cao đến thấp</option>
+                <option value="alpha">A-Z</option>
+            </select>
+            <select id="authorFilter" aria-label="Lọc tác giả">
+                <option value="">Tất cả tác giả</option>
+            </select>
+            <!-- <select id="genreFilter" aria-label="Lọc thể loại">
+                <option value="">Tất cả thể loại</option>
+            </select> -->
+            <button id="applyBtn" type="button">Áp dụng</button>
+        </div>
+        <div id="booksContainer" class="flex mt-10" aria-live="polite"></div>
+    </section>
+
+    <!-- GIỎ HÀNG -->
+    <section id="cartSection" class="card hidden">
+        <h2>Giỏ hàng</h2>
+        <div class="checkout-form mt-10">
+            <label for="checkoutName">Họ và tên</label>
+            <input id="checkoutName" type="text" placeholder="Họ và tên người nhận">
+            <label for="checkoutPhone">Số điện thoại</label>
+            <input id="checkoutPhone" type="tel" placeholder="Nhập 7-12 chữ số" pattern="\d{7,12}" inputmode="numeric" maxlength="12">
+            <label for="checkoutAddress">Địa chỉ</label>
+            <textarea id="checkoutAddress" placeholder="Địa chỉ nhận hàng" rows="2"></textarea>
+            <div>
+                <button id="confirmContactBtn" class="btn-secondary" type="button">Xác nhận thông tin</button>
+            </div>
+        </div>
+        <div id="cartContainer" class="mt-10"></div>
+        <div style="margin-top:10px">
+            <button id="clearCartBtn" type="button" class="btn-secondary">Xóa giỏ hàng</button>
+        </div>
+        <div id="cartTotal" class="mt-10 text-right"></div>
+    </section>
+
+    <!-- ORDER CONFIRMATION -->
+    <section id="orderConfirmationSection" class="card hidden">
+        <h2>Xác nhận đơn hàng</h2>
+        <div id="orderConfirmationContainer"></div>
+        <div class="mt-10">
+            <button id="backHomeBtn" type="button">Tiếp tục mua sắm</button>
+            <button id="downloadInvoiceBtn" class="btn-secondary" type="button">Tải hóa đơn</button>
+        </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section id="loginSection" class="card hidden">
+        <h2>Đăng nhập</h2>
+        <div>
+            <form id="loginForm" novalidate>
+                <label for="loginUsername">Tên đăng nhập</label>
+                <input type="text" id="loginUsername" name="username" required aria-required="true" autocomplete="username">
+
+                <label for="loginPassword">Mật khẩu</label>
+                <div style="position:relative;">
+                    <input type="password" id="loginPassword" name="password" required aria-required="true" autocomplete="current-password">
+                    <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Hiện mật khẩu">Hiện</button>
+                </div>
+                <div id="loginError" class="mt-10" role="alert" aria-live="assertive"></div>
+                <div style="display:flex; gap:10px; margin-top:12px;">
+                    <button id="loginBtn" type="submit">Đăng nhập</button>
+                    <button id="gotoRegister" type="button" class="btn-secondary">Chuyển sang Đăng ký</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- REGISTER -->
+    <section id="registerSection" class="card hidden">
+        <h2>Đăng ký</h2>
+        <div>
+            <form id="registerForm" novalidate>
+                <label for="registerUsername">Tên đăng nhập</label>
+                <input type="text" id="registerUsername" name="username" required aria-required="true" minlength="3" autocomplete="username">
+
+                <label for="registerEmail">Email</label>
+                <input type="email" id="registerEmail" name="email" required aria-required="true" autocomplete="email" placeholder="example@email.com">
+
+                <label for="registerPassword">Mật khẩu</label>
+                <div style="position:relative;">
+                    <input type="password" id="registerPassword" name="password" required aria-required="true" autocomplete="new-password">
+                    <button type="button" class="pw-toggle" data-target="registerPassword" aria-label="Hiện mật khẩu">Hiện</button>
+                </div>
+
+                <label for="registerPasswordConfirm">Xác nhận mật khẩu</label>
+                <div style="position:relative;">
+                    <input type="password" id="registerPasswordConfirm" name="passwordConfirm" required aria-required="true" autocomplete="new-password">
+                    <button type="button" class="pw-toggle" data-target="registerPasswordConfirm" aria-label="Hiện mật khẩu">Hiện</button>
+                </div>
+
+                <label for="registerPasswordStrength">Mức độ mật khẩu</label>
+                <meter id="registerPasswordStrength" min="0" max="4" value="0"></meter>
+                <div id="registerPasswordHint" class="mt-5" aria-live="polite">Mật khẩu nên có ít nhất 8 ký tự, chữ hoa, chữ thường và số.</div>
+
+                <div id="registerError" class="mt-10" role="alert" aria-live="assertive"></div>
+                <div style="display:flex; gap:10px; margin-top:12px;">
+                    <button id="registerBtn" type="submit">Đăng ký</button>
+                    <button id="gotoLogin" type="button" class="btn-secondary">Chuyển sang Đăng nhập</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- TÀI KHOẢN -->
+    <section id="profileSection" class="card hidden">
+        <h2>Tài khoản</h2>
+        <p><b>Tên:</b> <span id="profileUsername"></span></p>
+        <p><b>Email:</b> <span id="profileEmail"></span></p>
+        <p><b>Họ & Tên:</b> <span id="profileName"></span></p>
+        <p><b>Số điện thoại:</b> <span id="profilePhone"></span></p>
+        <p><b>Địa chỉ:</b> <span id="profileAddress"></span></p>
+        <button id="logoutBtn" class="btn-danger mt-10" type="button">Đăng xuất</button>
+
+        <h3 class="mt-20">Lịch sử đơn hàng</h3>
+        <div id="ordersContainer"></div>
+    </section>
+
+    <!-- FAVORITES -->
+    <section id="favoritesSection" class="card hidden">
+        <h2>Danh sách yêu thích</h2>
+        <div id="favoritesContainer" class="mt-10"></div>
+        <div class="mt-10">
+            <button id="exportFavorites" type="button">Xuất danh sách</button>
+            <input id="importFavoritesFile" type="file" accept="application/json" style="display:none">
+            <button id="importFavoritesBtn" type="button">Nhập danh sách</button>
+        </div>
+    </section>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<!-- Load modular JavaScript files -->
+<script src="js/utils.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/books.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
+
